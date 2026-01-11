@@ -12,40 +12,29 @@
     <style>
         :root { --gold: #f59e0b; --dark: #050b1a; --card: #111827; --green: #10b981; --red: #ef4444; --blue-tech: #00f2ff; --pix: #32bcad; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--dark); color: white; margin: 0; padding: 10px; padding-bottom: 140px; }
-        
-        /* CABEÇALHO OBRIGATÓRIO */
         .cabecalho-oficial { color: var(--blue-tech); font-size: 10px; text-align: center; padding: 5px; font-weight: bold; text-transform: uppercase; }
         .botao-secreto { position: absolute; top: 0; left: 0; width: 60px; height: 60px; background: transparent; z-index: 1000; }
-        
         #reader { width: 100%; max-width: 400px; margin: 0 auto 10px auto; border-radius: 15px; overflow: hidden; display: none; border: 3px solid var(--blue-tech); }
-
         .container-busca { display: flex; gap: 8px; margin-bottom: 10px; }
         #campoBusca { flex: 1; padding: 18px; border-radius: 12px; border: 2px solid var(--blue-tech); background: #0d1117; color: white; font-size: 18px; outline: none; }
         .btn-camera-pdv { background: var(--blue-tech); border: none; border-radius: 12px; padding: 0 20px; color: #000; font-size: 22px; cursor: pointer; }
-
         .visor-total { background: #000; border: 2px solid var(--gold); border-radius: 15px; padding: 20px; text-align: center; margin: 15px 0; box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
         .visor-total strong { font-size: 42px; color: white; }
-
         #listaBusca { margin-bottom: 10px; }
         .item-busca { background: #fff; color: #000; padding: 15px; border-radius: 8px; margin-bottom: 5px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; }
-
         .container-carrinho { background: #0d1117; border: 1px solid #374151; border-radius: 12px; padding: 10px; margin-bottom: 15px; min-height: 60px; }
         .item-carrinho { display: flex; justify-content: space-between; align-items: center; background: #1f2937; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 5px solid var(--gold); }
         .btn-remover { background: var(--red); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; }
-
         .painel-pagamento { position: fixed; bottom: 0; left: 0; width: 100%; background: #000; padding: 15px; display: flex; gap: 10px; box-sizing: border-box; border-top: 3px solid var(--gold); z-index: 2000; }
         .btn-pag { flex: 1; padding: 18px; border: none; border-radius: 12px; font-weight: bold; color: white; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
         .btn-pix { background: var(--pix); }
         .btn-dinheiro { background: var(--green); }
         .btn-cartao { background: #3b82f6; }
-
         .helena-float { position: fixed; bottom: 110px; right: 20px; width: 60px; height: 60px; background: var(--blue-tech); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; color: #000; cursor: pointer; box-shadow: 0 0 20px var(--blue-tech); z-index: 3000; }
         .modal-helena { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 4000; justify-content: center; align-items: center; }
         .helena-content { background: var(--card); width: 95%; max-width: 500px; padding: 25px; border-radius: 25px; border: 2px solid var(--blue-tech); text-align: center; }
-
         #tela-pix { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 5000; text-align: center; padding-top: 40px; }
         .caixa-pix { background: #fff; color: #000; width: 85%; max-width: 350px; margin: 0 auto; padding: 25px; border-radius: 25px; border: 6px solid var(--pix); }
-
         #area-foto-relatorio { background: white; color: black; padding: 30px; width: 700px; position: absolute; left: -9999px; }
         .tabela-foto { width: 100%; border-collapse: collapse; margin-top: 15px; border: 2px solid black; }
         .tabela-foto th, .tabela-foto td { border: 1px solid black; padding: 8px; text-align: left; font-size: 11px; color: black; }
@@ -54,42 +43,27 @@
 <body>
     <div class="cabecalho-oficial">Criado e desenvolvido por José Divino Plata da Lapa Engenheiro sênio</div>
     <div class="botao-secreto" onclick="abrirEscritorio()"></div>
-
     <div id="reader"></div>
-
     <div class="container-busca">
         <input type="text" id="campoBusca" placeholder="🔍 Nome ou Código..." onkeyup="filtrarProdutos()">
-        <button class="btn-camera-pdv" onclick="iniciarLeitor('venda')">
-            <i class="fas fa-camera"></i>
-        </button>
+        <button class="btn-camera-pdv" onclick="iniciarLeitor('venda')"><i class="fas fa-camera"></i></button>
     </div>
-    
     <div id="listaBusca"></div>
-
     <div class="visor-total">
         <small style="color:var(--gold); font-weight: bold;">TOTAL DO PEDIDO</small><br>
         <strong id="totalDisplay">R$ 0,00</strong>
     </div>
-
     <div id="containerCarrinho" class="container-carrinho"></div>
-
     <div class="painel-pagamento">
-        <button class="btn-pag btn-pix" onclick="iniciarPagamento('PIX')">
-            <i class="fas fa-qrcode fa-lg"></i> PIX
-        </button>
-        <button class="btn-pag btn-dinheiro" onclick="iniciarPagamento('DINHEIRO')">
-            <i class="fas fa-money-bill-wave fa-lg"></i> DINHEIRO
-        </button>
-        <button class="btn-pag btn-cartao" onclick="iniciarPagamento('CARTAO')">
-            <i class="fas fa-credit-card fa-lg"></i> CARTÃO
-        </button>
+        <button class="btn-pag btn-pix" onclick="iniciarPagamento('PIX')"><i class="fas fa-qrcode fa-lg"></i> PIX</button>
+        <button class="btn-pag btn-dinheiro" onclick="iniciarPagamento('DINHEIRO')"><i class="fas fa-money-bill-wave fa-lg"></i> DINHEIRO</button>
+        <button class="btn-pag btn-cartao" onclick="iniciarPagamento('CARTAO')"><i class="fas fa-credit-card fa-lg"></i> CARTÃO</button>
     </div>
 
     <div id="painel-admin" style="display:none; background:#1f2937; padding:15px; border-radius:15px; border:2px solid var(--gold); margin-bottom:15px;">
         <h3 style="color:var(--gold); text-align:center;">ESCRITÓRIO TÉCNICO</h3>
         <button onclick="conectarImpressora()" style="width:100%; background:#3b82f6; color:white; padding:15px; border:none; border-radius:10px; font-weight:bold; margin-bottom:10px;">🔌 CONECTAR IMPRESSORA</button>
         <button onclick="toggleSecao('secao-insumos')" style="width:100%; background:var(--gold); color:black; padding:15px; border:none; border-radius:10px; font-weight:bold;">📊 ESTOQUE E PREÇOS</button>
-        
         <div id="secao-insumos" style="display:none; background:white; padding:10px; border-radius:10px; margin-top:10px; color:black;">
             <div style="display:flex; gap:5px; margin-bottom:10px;">
                 <button onclick="adicionarNovoInsumo()" style="background:var(--blue-tech); flex:1; padding:10px; border:none; border-radius:5px; font-weight:bold;">+ NOVO ITEM</button>
@@ -103,18 +77,13 @@
         <button onclick="document.getElementById('painel-admin').style.display='none'" style="background:gray; color:white; width:100%; padding:10px; border:none; border-radius:10px; margin-top:10px;">FECHAR</button>
     </div>
 
-    <div class="helena-float" onclick="abrirHelena()">
-        <i class="fas fa-robot"></i>
-    </div>
-
+    <div class="helena-float" onclick="abrirHelena()"><i class="fas fa-robot"></i></div>
     <div id="modal-helena" class="modal-helena">
         <div class="helena-content">
             <h2 style="color: var(--blue-tech);">HELENA v14.5</h2>
             <div id="helena-feedback" style="color:white; margin-bottom:15px;">Sr. José, auditoria de pagamentos ativa.</div>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-                <button onclick="gerarRelatorioIA('estoque', 'foto')" style="background:var(--gold); border:none; padding:15px; border-radius:10px; font-weight:bold;">📸 RELATÓRIO ESTOQUE</button>
-                <button onclick="gerarRelatorioIA('vendas', 'foto')" style="background:var(--blue-tech); border:none; padding:15px; border-radius:10px; font-weight:bold;">📸 RELATÓRIO VENDAS (DETALHADO)</button>
-            </div>
+            <button onclick="gerarRelatorioIA('estoque', 'foto')" style="background:var(--gold); border:none; padding:15px; border-radius:10px; font-weight:bold; width:100%; margin-bottom:10px;">📸 RELATÓRIO ESTOQUE</button>
+            <button onclick="gerarRelatorioIA('vendas', 'foto')" style="background:var(--blue-tech); border:none; padding:15px; border-radius:10px; font-weight:bold; width:100%;">📸 RELATÓRIO VENDAS</button>
             <div id="container-resultado-foto">
                 <img id="resultado-foto" style="width:100%; display:none; border:3px solid var(--gold); border-radius:10px; margin-top:10px;">
                 <button id="btn-compartilhar" style="display:none; width:100%; padding:15px; background:var(--green); color:white; border:none; border-radius:10px; margin-top:10px; font-weight:bold;">COMPARTILHAR NO WHATSAPP</button>
@@ -137,31 +106,20 @@
         <div style="border: 5px solid black; padding: 20px;">
             <h1 style="text-align:center; margin:0;">JDP INDUSTRIAL - AUDITORIA HELENA</h1>
             <p id="data-relatorio" style="text-align:center; font-weight:bold;"></p>
-            <table class="tabela-foto">
-                <thead id="cabecalho-foto"></thead>
-                <tbody id="corpo-foto"></tbody>
-            </table>
+            <table class="tabela-foto"><thead id="cabecalho-foto"></thead><tbody id="corpo-foto"></tbody></table>
             <div id="rodape-foto" style="margin-top:20px; font-weight:bold; text-align:right; font-size:18px;"></div>
         </div>
     </div>
 
     <script>
-        // ADIÇÃO 1: CHAMADA DO SERVICE WORKER (PARA FUNCIONAR OFFLINE)
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js');
-        }
-
-        // ADIÇÃO 2: CANAL DE TRANSMISSÃO PARA O CAIXA.HTML
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-worker.js'); }
         const canalVendas = new BroadcastChannel('010_REDE_SUPERMERCADO');
-
         const _S = "drkling2025";
         const PIX_BRCODE = "00020126500014br.gov.bcb.pix0128josedivinoprado649@gmail.com5204000053039865802BR5925Jose Divino Prado Da Lapa6009Sao Paulo62290525REC69575900EE6EA89487021563041F98";
         
         let pedido = [];
-        let caracteristicaImpressora = null;
         let html5QrCode = null;
 
-        // --- CÂMERA (DONA MARIA) ---
         function iniciarLeitor(destino) {
             document.getElementById('reader').style.display = 'block';
             html5QrCode = new Html5Qrcode("reader");
@@ -178,7 +136,7 @@
 
         function processarScanVenda(codigo) {
             let estoqueDB = JSON.parse(localStorage.getItem('dony_insumos')) || [];
-            let produto = estoqueDB.find(p => p.codigo === codigo);
+            let produto = estoqueDB.find(p => String(p.codigo) === String(codigo));
             if(produto) addAoCarrinho(produto.item, produto.valor);
             else alert("Código não cadastrado: " + codigo);
         }
@@ -188,39 +146,29 @@
             const nome = prompt("Nome do Produto para o código " + codigo + ":");
             const valor = prompt("Preço:");
             if(nome && valor) {
-                estoqueDB.push({ item: nome, codigo: codigo, qtd: 0, valor: parseFloat(valor.replace(',','.')) });
+                estoqueDB.push({ item: nome, codigo: String(codigo), qtd: 10, valor: parseFloat(valor.replace(',','.')) });
                 localStorage.setItem('dony_insumos', JSON.stringify(estoqueDB));
+                alert("Salvo!");
                 renderizarInsumos();
             }
         }
 
-        // --- PDV ---
         function filtrarProdutos() {
             const termo = document.getElementById('campoBusca').value.toLowerCase();
             const estoqueDB = JSON.parse(localStorage.getItem('dony_insumos')) || [];
             if(termo === "") { document.getElementById('listaBusca').innerHTML = ""; return; }
-            const filtrados = estoqueDB.filter(p => p.item.toLowerCase().includes(termo) || (p.codigo && p.codigo.includes(termo)));
+            const filtrados = estoqueDB.filter(p => p.item.toLowerCase().includes(termo) || (p.codigo && String(p.codigo).includes(termo)));
             document.getElementById('listaBusca').innerHTML = filtrados.map(i => `
                 <div class="item-busca" onclick="addAoCarrinho('${i.item}', ${i.valor})">
-                    <span>${i.item}</span>
-                    <span>R$ ${parseFloat(i.valor).toFixed(2)}</span>
-                </div>
-            `).join('');
+                    <span>${i.item}</span><span>R$ ${parseFloat(i.valor).toFixed(2)}</span>
+                </div>`).join('');
         }
 
         function addAoCarrinho(nome, preco) {
             pedido.push({ nome, preco: parseFloat(preco) });
             renderizarCarrinho();
             atualizarVisor();
-            
-            // TRANSMITE PARA O CAIXA.HTML AUTOMATICAMENTE
-            canalVendas.postMessage({
-                acao: 'MOSTRAR_NO_CAIXA',
-                item: nome,
-                valor: preco,
-                total: document.getElementById('totalDisplay').innerText
-            });
-
+            canalVendas.postMessage({ acao: 'MOSTRAR_NO_CAIXA', item: nome, valor: preco, total: document.getElementById('totalDisplay').innerText });
             document.getElementById('listaBusca').innerHTML = "";
             document.getElementById('campoBusca').value = "";
         }
@@ -230,17 +178,16 @@
                 <div class="item-carrinho">
                     <div><strong>${item.nome}</strong><br><small>R$ ${item.preco.toFixed(2)}</small></div>
                     <button class="btn-remover" onclick="removerItem(${index})">X</button>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
 
         function removerItem(idx) { if(prompt("SENHA:") === _S) { pedido.splice(idx, 1); renderizarCarrinho(); atualizarVisor(); } }
+        
         function atualizarVisor() {
             let t = pedido.reduce((acc, i) => acc + i.preco, 0);
             document.getElementById('totalDisplay').innerText = `R$ ${t.toFixed(2).replace('.',',')}`;
         }
 
-        // --- PAGAMENTO ---
         function iniciarPagamento(tipo) {
             if(pedido.length === 0) return;
             if(tipo === 'PIX') {
@@ -260,100 +207,51 @@
         async function finalizarVendaComImpressao(metodo) {
             const agora = new Date();
             const dataF = agora.toLocaleDateString() + " " + agora.toLocaleTimeString();
-            const totalStr = document.getElementById('totalDisplay').innerText;
-
-            // SALVAR COM MÉTODO DE PAGAMENTO
             let vendasDB = JSON.parse(localStorage.getItem('dony_vendas_anotadas')) || [];
-            vendasDB.push({ 
-                data: dataF, 
-                itens: pedido.map(i => i.nome).join(", "), 
-                total: totalStr.replace("R$ ","").replace(",","."), 
-                metodo: metodo 
-            });
+            vendasDB.push({ data: dataF, itens: pedido.map(i => i.nome).join(", "), total: document.getElementById('totalDisplay').innerText.replace("R$ ","").replace(",","."), metodo: metodo });
             localStorage.setItem('dony_vendas_anotadas', JSON.stringify(vendasDB));
-
-            // BAIXA ESTOQUE
-            let estoqueDB = JSON.parse(localStorage.getItem('dony_insumos')) || [];
-            pedido.forEach(p => {
-                let item = estoqueDB.find(e => e.item === p.nome);
-                if(item && item.qtd > 0) item.qtd -= 1;
-            });
-            localStorage.setItem('dony_insumos', JSON.stringify(estoqueDB));
-
-            alert("Venda Concluída no " + metodo);
+            alert("Venda Concluída!");
             pedido = []; renderizarCarrinho(); atualizarVisor();
             document.getElementById('tela-pix').style.display = 'none';
         }
 
-        // --- HELENA: RELATÓRIO COM FORMA DE PAGAMENTO ---
         async function gerarRelatorioIA(tipo, modo) {
-            const agora = new Date().toLocaleString();
             const corpo = document.getElementById('corpo-foto');
             const cabecalho = document.getElementById('cabecalho-foto');
-            const rodape = document.getElementById('rodape-foto');
-            document.getElementById('data-relatorio').innerText = agora;
-
+            document.getElementById('data-relatorio').innerText = new Date().toLocaleString();
             if(tipo === 'estoque') {
                 let db = JSON.parse(localStorage.getItem('dony_insumos')) || [];
-                cabecalho.innerHTML = "<tr><th>PRODUTO</th><th>CÓDIGO</th><th>QTD</th><th>VALOR</th></tr>";
-                corpo.innerHTML = db.map(i => `<tr><td>${i.item}</td><td>${i.codigo || '---'}</td><td>${i.qtd}</td><td>R$ ${i.valor.toFixed(2)}</td></tr>`).join('');
-                rodape.innerText = "AUDITORIA DE ESTOQUE JDP";
+                cabecalho.innerHTML = "<tr><th>PRODUTO</th><th>CÓDIGO</th><th>VALOR</th></tr>";
+                corpo.innerHTML = db.map(i => `<tr><td>${i.item}</td><td>${i.codigo}</td><td>R$ ${i.valor.toFixed(2)}</td></tr>`).join('');
             } else {
                 let db = JSON.parse(localStorage.getItem('dony_vendas_anotadas')) || [];
-                let totalGeral = 0;
-                cabecalho.innerHTML = "<tr><th>DATA/HORA</th><th>PRODUTOS VENDIDOS</th><th>VALOR</th><th>PAGAMENTO</th></tr>";
-                corpo.innerHTML = db.map(v => {
-                    totalGeral += parseFloat(v.total);
-                    return `<tr><td>${v.data}</td><td>${v.itens}</td><td>R$ ${v.total}</td><td style="font-weight:bold; color:blue;">${v.metodo}</td></tr>`;
-                }).join('');
-                rodape.innerText = `TOTAL EM CAIXA: R$ ${totalGeral.toFixed(2)}`;
+                cabecalho.innerHTML = "<tr><th>DATA</th><th>ITENS</th><th>VALOR</th><th>PAG</th></tr>";
+                corpo.innerHTML = db.map(v => `<tr><td>${v.data}</td><td>${v.itens}</td><td>R$ ${v.total}</td><td>${v.metodo}</td></tr>`).join('');
             }
-            
             setTimeout(async () => {
-                const canvas = await html2canvas(document.querySelector("#area-foto-relatorio"), { scale: 2 });
-                const img = document.getElementById('resultado-foto');
-                img.src = canvas.toDataURL();
-                img.style.display = "block";
+                const canvas = await html2canvas(document.querySelector("#area-foto-relatorio"));
+                document.getElementById('resultado-foto').src = canvas.toDataURL();
+                document.getElementById('resultado-foto').style.display = "block";
                 document.getElementById('btn-compartilhar').style.display = "block";
-                document.getElementById('btn-compartilhar').onclick = () => {
-                    canvas.toBlob(blob => {
-                        const file = new File([blob], 'Auditoria_JDP.png', {type: 'image/png'});
-                        navigator.share({ files: [file], title: 'Relatório JDP' });
-                    });
-                };
             }, 500);
         }
 
-        // --- ADMIN ---
         function renderizarInsumos() {
             let db = JSON.parse(localStorage.getItem('dony_insumos')) || [];
             document.getElementById('corpo-insumos').innerHTML = db.map((ins, i) => `
                 <tr>
-                    <td><small>${ins.codigo || 'S/C'}</small><br><input type="text" value="${ins.item}" onchange="updateIns(${i},'item',this.value)"></td>
-                    <td><input type="number" style="width:40px" value="${ins.qtd}" onchange="updateIns(${i},'qtd',this.value)"></td>
-                    <td><input type="text" style="width:50px" value="${ins.valor.toFixed(2)}" onchange="updateIns(${i},'valor',this.value)"></td>
+                    <td>${ins.item}<br><small>${ins.codigo}</small></td>
+                    <td>${ins.qtd}</td>
+                    <td>${ins.valor.toFixed(2)}</td>
                     <td><button onclick="removerIns(${i})">X</button></td>
-                </tr>
-            `).join('');
-        }
-        function updateIns(i,f,v) {
-            let db = JSON.parse(localStorage.getItem('dony_insumos')) || [];
-            db[i][f] = f === 'item' ? v : parseFloat(v);
-            localStorage.setItem('dony_insumos', JSON.stringify(db));
+                </tr>`).join('');
         }
         function removerIns(i) { if(confirm("Excluir?")) { let db = JSON.parse(localStorage.getItem('dony_insumos')) || []; db.splice(i,1); localStorage.setItem('dony_insumos', JSON.stringify(db)); renderizarInsumos(); } }
-        function adicionarNovoInsumo() {
-            let db = JSON.parse(localStorage.getItem('dony_insumos')) || [];
-            const n = prompt("Nome:"); const v = prompt("Preço:");
-            if(n && v) { db.push({item:n, codigo:null, qtd:0, valor:parseFloat(v)}); localStorage.setItem('dony_insumos', JSON.stringify(db)); renderizarInsumos(); }
-        }
-
-        // --- UTILITÁRIOS ---
         function toggleSecao(id) { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; if(id === 'secao-insumos') renderizarInsumos(); }
         function abrirEscritorio() { if(prompt("SENHA JDP:") === _S) document.getElementById('painel-admin').style.display='block'; }
         function abrirHelena() { document.getElementById('modal-helena').style.display = 'flex'; }
         function fecharHelena() { document.getElementById('modal-helena').style.display = 'none'; }
-        async function conectarImpressora() { alert("Buscando Impressora..."); }
+        async function conectarImpressora() { alert("Buscando..."); }
     </script>
 </body>
 </html>
