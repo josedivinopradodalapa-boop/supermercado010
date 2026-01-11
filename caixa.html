@@ -2,32 +2,134 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>VISOR CLIENTE - 010 SUPERMERCADOS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>010 Supermercados - Painel do Cliente v15.0</title>
     <style>
-        body { background: #000; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
-        .loja-nome { color: #00f2ff; font-size: 28px; font-weight: bold; margin-bottom: 30px; letter-spacing: 2px; }
-        .visor-preco { border: 8px solid #f59e0b; padding: 60px; border-radius: 40px; text-align: center; width: 85%; box-shadow: 0 0 50px rgba(245, 158, 11, 0.4); background: #0a0a0a; }
-        .item-nome { font-size: 50px; color: #fff; margin-bottom: 20px; text-transform: uppercase; }
-        .item-valor { font-size: 110px; color: #10b981; font-weight: bold; text-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
-        .total-geral { font-size: 40px; margin-top: 40px; color: #f59e0b; border-top: 2px solid #333; padding-top: 20px; }
+        :root { --blue-tech: #00f2ff; --gold: #f59e0b; --dark: #050b1a; --card: #111827; --green: #10b981; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--dark); color: white; margin: 0; overflow: hidden; height: 100vh; display: grid; grid-template-columns: 380px 1fr; grid-template-rows: 150px 1fr 180px; }
+
+        .botao-secreto { position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: transparent; z-index: 100; cursor: pointer; }
+        .cabecalho-jdp { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); color: var(--blue-tech); font-size: 10px; font-weight: bold; opacity: 0.6; z-index: 50; }
+
+        /* QUADRADO DE VALORES (SUPERIOR ESQUERDO) */
+        .painel-valores { grid-column: 1; grid-row: 1; background: #000; border: 2px solid var(--gold); margin: 10px; border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
+        .painel-valores small { color: var(--gold); font-weight: bold; font-size: 14px; }
+        .painel-valores strong { font-size: 52px; color: #fff; }
+
+        /* LISTA DE ITENS (CENTRO ESQUERDO) */
+        .painel-itens { grid-column: 1; grid-row: 2; background: var(--card); border-right: 2px solid #1f2937; margin: 0 10px; border-radius: 15px; overflow-y: auto; padding: 15px; }
+        .item-linha { display: flex; justify-content: space-between; border-bottom: 1px solid #1f2937; padding: 8px 0; font-size: 18px; animation: entrada 0.3s ease-out; }
+
+        /* TROCO INTELIGENTE (INFERIOR ESQUERDO) */
+        .painel-troco { grid-column: 1; grid-row: 3; background: #000; border: 2px solid var(--green); margin: 10px; border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; animation: pisca 2s infinite alternate; }
+        .painel-troco small { color: var(--green); font-weight: bold; }
+        .painel-troco strong { font-size: 45px; color: var(--green); }
+
+        /* QUADRADO CENTRAL DE VÍDEO */
+        .painel-midia { grid-column: 2; grid-row: 1 / span 3; background: #000; margin: 10px; border-radius: 20px; border: 3px solid var(--blue-tech); position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        #videoPlayer { width: 100%; height: 100%; object-fit: cover; }
+        .sem-midia { color: #1f2937; font-size: 32px; text-align: center; font-weight: bold; }
+
+        #painel-midia-admin { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--card); padding: 30px; border-radius: 25px; border: 2px solid var(--gold); z-index: 200; width: 320px; text-align: center; }
+        .btn-admin { background: var(--gold); border: none; padding: 15px; width: 100%; border-radius: 12px; font-weight: bold; margin-bottom: 10px; cursor: pointer; color: #000; }
+        
+        @keyframes entrada { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
-    <div class="loja-nome">010 SUPERMERCADOS 010</div>
-    <div class="visor-preco">
-        <div id="display-nome" class="item-nome">CAIXA LIVRE</div>
-        <div id="display-valor" class="item-valor">R$ 0,00</div>
-        <div id="display-total" class="total-geral">TOTAL DO PEDIDO: R$ 0,00</div>
+
+    <div class="cabecalho-jdp">Criado e desenvolvido por José Divino Plata da Lapa Engenheiro sênio</div>
+    <div class="botao-secreto" onclick="acessarMidia()"></div>
+
+    <div class="painel-valores">
+        <small>TOTAL DA COMPRA</small>
+        <strong id="displayTotal">R$ 0,00</strong>
+    </div>
+
+    <div class="painel-itens" id="listaItens">
+        <h3 style="color:var(--blue-tech); margin-top:0; border-bottom: 1px solid var(--blue-tech);">PRODUTOS</h3>
+    </div>
+
+    <div class="painel-troco">
+        <small>SEU TROCO</small>
+        <strong id="displayTroco">R$ 0,00</strong>
+    </div>
+
+    <div class="painel-midia" id="areaMidia">
+        <video id="videoPlayer" autoplay muted loop playsinline></video>
+        <div id="avisoSemMidia" class="sem-midia">010 SUPERMERCADOS 010<br><span style="font-size: 18px; color: var(--blue-tech);">BEM-VINDO AO FUTURO</span></div>
+    </div>
+
+    <div id="painel-midia-admin">
+        <h2 style="color:var(--gold)">GERENCIAR MÍDIA</h2>
+        <input type="file" id="inputMidia" accept="video/*" style="display:none" onchange="carregarArquivo(this)">
+        <button class="btn-admin" onclick="document.getElementById('inputMidia').click()">SELECIONAR VÍDEO</button>
+        <button class="btn-admin" style="background: #ef4444; color:white;" onclick="limparMidia()">REMOVER VÍDEO</button>
+        <button class="btn-admin" style="background: #374151; color:white;" onclick="fecharAdmin()">SAIR</button>
     </div>
 
     <script>
         const canalVendas = new BroadcastChannel('010_REDE_SUPERMERCADO');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const aviso = document.getElementById('avisoSemMidia');
+
         canalVendas.onmessage = (event) => {
             if (event.data.acao === 'MOSTRAR_NO_CAIXA') {
-                document.getElementById('display-nome').innerText = event.data.item;
-                document.getElementById('display-valor').innerText = "R$ " + event.data.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
-                document.getElementById('display-total').innerText = "TOTAL DO PEDIDO: " + event.data.total;
+                const lista = document.getElementById('listaItens');
+                const novaLinha = document.createElement('div');
+                novaLinha.className = 'item-linha';
+                novaLinha.innerHTML = `<span>${event.data.item}</span> <strong>R$ ${event.data.valor.toFixed(2)}</strong>`;
+                lista.prepend(novaLinha);
+                document.getElementById('displayTotal').innerText = event.data.total;
+                // Reseta o troco ao iniciar nova compra ou adicionar item
+                document.getElementById('displayTroco').innerText = "R$ 0,00";
             }
+            
+            if (event.data.acao === 'EXIBIR_TROCO') {
+                document.getElementById('displayTroco').innerText = event.data.valorTroco;
+                // Limpa a lista para o próximo cliente após 10 segundos
+                setTimeout(() => {
+                   document.getElementById('listaItens').innerHTML = '<h3 style="color:var(--blue-tech); margin-top:0; border-bottom: 1px solid var(--blue-tech);">PRODUTOS</h3>';
+                }, 10000);
+            }
+        };
+
+        function acessarMidia() {
+            if(prompt("SENHA ADMINISTRATIVA:") === "drkling2025") {
+                document.getElementById('painel-midia-admin').style.display = 'block';
+            }
+        }
+
+        function fecharAdmin() { document.getElementById('painel-midia-admin').style.display = 'none'; }
+
+        function carregarArquivo(input) {
+            const file = input.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                localStorage.setItem('midia_jdp_url', url);
+                playMidia(url);
+                fecharAdmin();
+            }
+        }
+
+        function playMidia(url) {
+            videoPlayer.src = url;
+            videoPlayer.style.display = 'block';
+            aviso.style.display = 'none';
+            videoPlayer.play();
+        }
+
+        function limparMidia() {
+            localStorage.removeItem('midia_jdp_url');
+            videoPlayer.src = "";
+            videoPlayer.style.display = 'none';
+            aviso.style.display = 'block';
+            alert("Vídeo removido.");
+        }
+
+        window.onload = () => {
+            const savedMidia = localStorage.getItem('midia_jdp_url');
+            if (savedMidia) playMidia(savedMidia);
         };
     </script>
 </body>
