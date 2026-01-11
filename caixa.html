@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>VISOR CLIENTE - 010 SUPERMERCADOS</title>
+    <style>
+        body { background: #000; color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; overflow: hidden; }
+        .loja-nome { color: #00f2ff; font-size: 28px; font-weight: bold; margin-bottom: 30px; letter-spacing: 2px; }
+        .visor-preco { border: 8px solid #f59e0b; padding: 60px; border-radius: 40px; text-align: center; width: 85%; box-shadow: 0 0 50px rgba(245, 158, 11, 0.4); background: #0a0a0a; }
+        .item-nome { font-size: 50px; color: #fff; margin-bottom: 20px; text-transform: uppercase; }
+        .item-valor { font-size: 110px; color: #10b981; font-weight: bold; text-shadow: 0 0 20px rgba(16, 185, 129, 0.5); }
+        .total-geral { font-size: 40px; margin-top: 40px; color: #f59e0b; border-top: 2px solid #333; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="loja-nome">010 SUPERMERCADOS 010</div>
+    <div class="visor-preco">
+        <div id="display-nome" class="item-nome">CAIXA LIVRE</div>
+        <div id="display-valor" class="item-valor">R$ 0,00</div>
+        <div id="display-total" class="total-geral">TOTAL DO PEDIDO: R$ 0,00</div>
+    </div>
+
+    <script>
+        const canalVendas = new BroadcastChannel('010_REDE_SUPERMERCADO');
+        canalVendas.onmessage = (event) => {
+            if (event.data.acao === 'MOSTRAR_NO_CAIXA') {
+                document.getElementById('display-nome').innerText = event.data.item;
+                document.getElementById('display-valor').innerText = "R$ " + event.data.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                document.getElementById('display-total').innerText = "TOTAL DO PEDIDO: " + event.data.total;
+            }
+        };
+    </script>
+</body>
+</html>

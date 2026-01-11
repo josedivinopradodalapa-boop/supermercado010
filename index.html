@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>010 Supermercados 010 - JDP v14.5</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root { --gold: #f59e0b; --dark: #050b1a; --card: #111827; --green: #10b981; --red: #ef4444; --blue-tech: #00f2ff; --pix: #32bcad; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--dark); color: white; margin: 0; padding: 10px; padding-bottom: 140px; }
+        .cabecalho-oficial { color: var(--blue-tech); font-size: 12px; text-align: center; padding: 10px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #333; margin-bottom: 10px; }
+        .botao-secreto { position: absolute; top: 0; left: 0; width: 60px; height: 60px; background: transparent; z-index: 1000; }
+        #reader { width: 100%; max-width: 400px; margin: 0 auto 10px auto; border-radius: 15px; overflow: hidden; display: none; border: 3px solid var(--blue-tech); }
+        .container-busca { display: flex; gap: 8px; margin-bottom: 10px; }
+        #campoBusca { flex: 1; padding: 18px; border-radius: 12px; border: 2px solid var(--blue-tech); background: #0d1117; color: white; font-size: 18px; outline: none; }
+        .btn-camera-pdv { background: var(--blue-tech); border: none; border-radius: 12px; padding: 0 20px; color: #000; font-size: 22px; cursor: pointer; }
+        .visor-total { background: #000; border: 2px solid var(--gold); border-radius: 15px; padding: 20px; text-align: center; margin: 15px 0; box-shadow: 0 0 20px rgba(245, 158, 11, 0.3); }
+        .visor-total strong { font-size: 42px; color: white; }
+        #listaBusca { margin-bottom: 10px; }
+        .item-busca { background: #fff; color: #000; padding: 15px; border-radius: 8px; margin-bottom: 5px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; }
+        .container-carrinho { background: #0d1117; border: 1px solid #374151; border-radius: 12px; padding: 10px; margin-bottom: 15px; min-height: 60px; }
+        .item-carrinho { display: flex; justify-content: space-between; align-items: center; background: #1f2937; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 5px solid var(--gold); }
+        .btn-remover { background: var(--red); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; }
+        .painel-pagamento { position: fixed; bottom: 0; left: 0; width: 100%; background: #000; padding: 15px; display: flex; gap: 10px; box-sizing: border-box; border-top: 3px solid var(--gold); z-index: 2000; }
+        .btn-pag { flex: 1; padding: 18px; border: none; border-radius: 12px; font-weight: bold; color: white; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .btn-pix { background: var(--pix); }
+        .btn-dinheiro { background: var(--green); }
+        .btn-cartao { background: #3b82f6; }
+    </style>
+</head>
+<body>
+
+    <div class="cabecalho-oficial">Criado e desenvolvido por José Divino Plata da Lapa Engenheiro sênio</div>
+    <div class="botao-secreto" onclick="abrirEscritorio()"></div>
+
+    <div id="reader"></div>
+
+    <div class="container-busca">
+        <input type="text" id="campoBusca" placeholder="🔍 Nome ou Código..." onkeyup="filtrarProdutos()">
+        <button class="btn-camera-pdv" onclick="iniciarLeitor('venda')">
+            <i class="fas fa-camera"></i>
+        </button>
+    </div>
+    
+    <div id="listaBusca"></div>
+
+    <div class="visor-total">
+        <small style="color:var(--gold); font-weight: bold;">010 SUPERMERCADOS 010</small><br>
+        <strong id="totalDisplay">R$ 0,00</strong>
+    </div>
+
+    <div id="containerCarrinho" class="container-carrinho"></div>
+
+    <div class="painel-pagamento">
+        <button class="btn-pag btn-pix" onclick="iniciarPagamento('PIX')">
+            <i class="fas fa-qrcode fa-lg"></i> PIX
+        </button>
+        <button class="btn-pag btn-dinheiro" onclick="iniciarPagamento('DINHEIRO')">
+            <i class="fas fa-money-bill-wave fa-lg"></i> DINHEIRO
+        </button>
+        <button class="btn-pag btn-cartao" onclick="iniciarPagamento('CARTAO')">
+            <i class="fas fa-credit-card fa-lg"></i> CARTÃO
+        </button>
+    </div>
+
+    <script>
+        const _S = "drkling2025";
+        const canalVendas = new BroadcastChannel('010_REDE_SUPERMERCADO');
+        let pedido = [];
+        let html5QrCode = null;
+
+        function addAoCarrinho(nome, preco) {
+            pedido.push({ nome, preco: parseFloat(preco) });
+            renderizarCarrinho();
+            atualizarVisor();
+            
+            document.getElementById('listaBusca').innerHTML = "";
+            document.getElementById('campoBusca').value = "";
+
+            // TRANSMISSÃO PARA O CAIXA
+            canalVendas.postMessage({
+                acao: 'MOSTRAR_NO_CAIXA',
+                item: nome,
+                valor: parseFloat(preco),
+                total: document.getElementById('totalDisplay').innerText
+            });
+        }
+
+        function filtrarProdutos() {
+            const termo = document.getElementById('campoBusca').value.toLowerCase();
+            const estoqueDB = JSON.parse(localStorage.getItem('dony_insumos')) || [];
+            if(termo === "") { document.getElementById('listaBusca').innerHTML = ""; return; }
+            const filtrados = estoqueDB.filter(p => p.item.toLowerCase().includes(termo));
+            document.getElementById('listaBusca').innerHTML = filtrados.map(i => `
+                <div class="item-busca" onclick="addAoCarrinho('${i.item}', ${i.valor})">
+                    <span>${i.item}</span>
+                    <span>R$ ${parseFloat(i.valor).toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderizarCarrinho() {
+            document.getElementById('containerCarrinho').innerHTML = pedido.map((item, index) => `
+                <div class="item-carrinho">
+                    <div><strong>${item.nome}</strong><br><small>R$ ${item.preco.toFixed(2)}</small></div>
+                    <button class="btn-remover" onclick="removerItem(${index})">X</button>
+                </div>
+            `).join('');
+        }
+
+        function removerItem(idx) { 
+            if(prompt("SENHA ADMINISTRADOR:") === _S) { 
+                pedido.splice(idx, 1); 
+                renderizarCarrinho(); 
+                atualizarVisor(); 
+            } 
+        }
+
+        function atualizarVisor() {
+            let t = pedido.reduce((acc, i) => acc + i.preco, 0);
+            document.getElementById('totalDisplay').innerText = `R$ ${t.toFixed(2).replace('.',',')}`;
+        }
+
+        function iniciarLeitor(destino) {
+            document.getElementById('reader').style.display = 'block';
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (decodedText) => {
+                if(html5QrCode) html5QrCode.stop().then(() => {
+                    document.getElementById('reader').style.display = 'none';
+                    let estoqueDB = JSON.parse(localStorage.getItem('dony_insumos')) || [];
+                    let p = estoqueDB.find(x => x.codigo === decodedText);
+                    if(p) addAoCarrinho(p.item, p.valor);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
